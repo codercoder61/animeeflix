@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(0.965 0.003 264);
+  --foreground: oklch(0.24 0.012 264);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.012 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.012 264);
+  --primary: oklch(0.57 0.14 277);
+  --primary-foreground: oklch(0.985 0.004 264);
+  --secondary: oklch(0.95 0.004 264);
+  --secondary-foreground: oklch(0.3 0.016 264);
+  --muted: oklch(0.95 0.004 264);
+  --muted-foreground: oklch(0.5 0.02 264);
+  --accent: oklch(0.94 0.02 277);
+  --accent-foreground: oklch(0.38 0.09 277);
+  --destructive: oklch(0.58 0.2 25);
+  --border: oklch(0.91 0.006 264);
+  --input: oklch(0.91 0.006 264);
+  --ring: oklch(0.57 0.14 277);
+  --chart-1: oklch(0.57 0.14 277);
+  --chart-2: oklch(0.62 0.1 250);
+  --chart-3: oklch(0.55 0.02 264);
+  --chart-4: oklch(0.42 0.02 264);
+  --chart-5: oklch(0.3 0.016 264);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0.003 264);
+  --sidebar-foreground: oklch(0.24 0.012 264);
+  --sidebar-primary: oklch(0.57 0.14 277);
+  --sidebar-primary-foreground: oklch(0.985 0.004 264);
+  --sidebar-accent: oklch(0.94 0.02 277);
+  --sidebar-accent-foreground: oklch(0.38 0.09 277);
+  --sidebar-border: oklch(0.91 0.006 264);
+  --sidebar-ring: oklch(0.57 0.14 277);
+}
+
+.dark {
+  --background: oklch(0.16 0.006 264);
+  --foreground: oklch(0.97 0.004 264);
+  --card: oklch(0.21 0.008 264);
+  --card-foreground: oklch(0.97 0.004 264);
+  --popover: oklch(0.24 0.008 264);
+  --popover-foreground: oklch(0.97 0.004 264);
+  --primary: oklch(0.64 0.14 277);
+  --primary-foreground: oklch(0.985 0.004 264);
+  --secondary: oklch(0.27 0.01 264);
+  --secondary-foreground: oklch(0.97 0.004 264);
+  --muted: oklch(0.27 0.01 264);
+  --muted-foreground: oklch(0.74 0.016 264);
+  --accent: oklch(0.3 0.045 277);
+  --accent-foreground: oklch(0.93 0.03 277);
+  --destructive: oklch(0.7 0.16 22);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.64 0.14 277);
+  --chart-1: oklch(0.64 0.14 277);
+  --chart-2: oklch(0.7 0.1 250);
+  --chart-3: oklch(0.74 0.016 264);
+  --chart-4: oklch(0.55 0.02 264);
+  --chart-5: oklch(0.4 0.016 264);
+  --sidebar: oklch(0.19 0.008 264);
+  --sidebar-foreground: oklch(0.97 0.004 264);
+  --sidebar-primary: oklch(0.64 0.14 277);
+  --sidebar-primary-foreground: oklch(0.985 0.004 264);
+  --sidebar-accent: oklch(0.3 0.045 277);
+  --sidebar-accent-foreground: oklch(0.93 0.03 277);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.64 0.14 277);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply scroll-smooth font-sans;
+    scroll-padding-top: 5rem;
+  }
+}
+
+.poster-swiper {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+.poster-swiper .swiper-slide {
+  height: auto !important;
+}
+
+.poster-swiper .swiper-slide img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.poster-nav.swiper-button-disabled {
+  opacity: 0.4;
+}
+
+.player-ambient,
+.player-ambient-rim {
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  /* The first layer must be added; intersecting it with an empty backdrop hides the glow. */
+  -webkit-mask-composite: source-in, source-over;
+  mask-composite: intersect, add;
+}
+
+.player-ambient {
+  inset: -40px;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.player-ambient-rim {
+  inset: -12px;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.player-ambient-image,
+.player-ambient-rim-image,
+.player-ambient-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  animation: ambient-in 700ms ease;
+}
+
+.player-ambient-image {
+  transform: scale(1.2);
+  filter: blur(46px) saturate(1.8) brightness(0.96);
+  opacity: 0.72;
+}
+
+.player-ambient-rim-image {
+  transform: scale(1.05);
+  filter: blur(16px) saturate(1.9) brightness(1.02);
+  opacity: 0.55;
+}
+
+.dark .player-ambient-image {
+  filter: blur(52px) saturate(1.9) brightness(1.1);
+  opacity: 0.95;
+}
+
+.dark .player-ambient-rim-image {
+  filter: blur(18px) saturate(2) brightness(1.18);
+  opacity: 0.8;
+}
+
+.player-ambient-frame {
+  transform: scale(1.2);
+  filter: blur(46px) saturate(1.8) brightness(0.96);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.dark .player-ambient-frame {
+  filter: blur(52px) saturate(1.9) brightness(1.1);
+  opacity: 0.95;
+}
+
+@media (min-width: 640px) {
+  .player-ambient {
+    inset: -64px -72px;
+  }
+
+  .player-ambient-rim {
+    inset: -16px -18px;
+  }
+}
+
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-ambient-image,
+  .player-ambient-rim-image,
+  .player-ambient-frame {
+    animation: none;
+  }
+}
