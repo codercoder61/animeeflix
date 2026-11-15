@@ -338,28 +338,7 @@ function AmbientGlow({
 
   return (
     <>
-      <div aria-hidden className="player-ambient">
-        {live && videoSrc ? (
-          <iframe
-            key={videoSrc}
-            src={videoSrc}
-            title=""
-            tabIndex={-1}
-            className="player-ambient-frame"
-            allow="autoplay; encrypted-media"
-          />
-        ) : source ? (
-          <img
-            key={source}
-            src={source}
-            alt=""
-            className="player-ambient-image"
-            onError={() => {
-              setSource(fallback && fallback !== source ? fallback : "")
-            }}
-          />
-        ) : null}
-      </div>
+      
       {source ? (
         <div aria-hidden className="player-ambient-rim">
           <img
