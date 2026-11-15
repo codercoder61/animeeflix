@@ -1,8 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useSearchParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import {
+  Bookmark,
+  BookmarkCheck,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -18,6 +21,14 @@ import { PosterRow } from "@/components/anime-catalog"
 import { PosterImage } from "@/components/poster-image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  progressForAnime,
+  saveProgress,
+  useBookmarks,
+  watchHref,
+  type EpisodeLanguage,
+  type TitleKind,
+} from "@/lib/bookmarks"
 import {
   Card,
   CardDescription,
@@ -114,8 +125,10 @@ export function WatchView({ id }: { id: string }) {
   return (
     <div className="flex w-full flex-1 flex-col overflow-x-clip">
       <Player
+        animeId={anime.id}
         title={anime.anime_name}
         artwork={anime.anime_image}
+        kind={anime.num_episodes === "1" ? "movie" : "series"}
         malId={Number.isInteger(malId) && malId > 0 ? malId : null}
         episodes={data.episodes}
       >
@@ -254,6 +267,49 @@ function episodeRanges(count: number) {
   return ranges
 }
 
+function parseEpisodeParam(value: string | null, count: number) {
+  const episode = Number(value)
+  if (!Number.isInteger(episode) || episode < 1 || episode > count) return 0
+  return episode - 1
+}
+
+function parseLanguageParam(value: string | null): EpisodeLanguage {
+  return value === "dub" ? "dub" : "sub"
+}
+
+function syncWatchPath(
+  animeId: number,
+  episodeNumber: number,
+  language: EpisodeLanguage
+) {
+  const path = watchHref(animeId, { episodeNumber, language })
+  const current = `${window.location.pathname}${window.location.search}`
+  if (current === path) return
+  window.history.replaceState(window.history.state, "", path)
+}
+
+function initialWatch(
+  animeId: number,
+  epParam: string | null,
+  langParam: string | null,
+  count: number
+) {
+  if (epParam) {
+    return {
+      index: parseEpisodeParam(epParam, count),
+      language: parseLanguageParam(langParam),
+    }
+  }
+  const progress = progressForAnime(animeId)
+  if (progress) {
+    return {
+      index: parseEpisodeParam(String(progress.episodeNumber), count),
+      language: progress.language,
+    }
+  }
+  return { index: 0, language: parseLanguageParam(langParam) }
+}
+
 function AmbientGlow({
   src,
   fallback,
@@ -319,25 +375,61 @@ function AmbientGlow({
 }
 
 function Player({
+  animeId,
   title,
   artwork,
+  kind,
   malId,
   episodes,
   children,
 }: {
+  animeId: number
   title: string
   artwork?: string | null
+  kind: TitleKind
   malId: number | null
   episodes: AnimeEpisodes["episodes"]
   children?: ReactNode
 }) {
-  const [selected, setSelected] = useState(0)
-  const [language, setLanguage] = useState<"sub" | "dub">("sub")
-  const [rangeIndex, setRangeIndex] = useState(0)
+  const searchParams = useSearchParams()
+  const bookmarks = useBookmarks()
+  const [selected, setSelected] = useState(
+    () =>
+      initialWatch(
+        animeId,
+        searchParams.get("ep"),
+        searchParams.get("lang"),
+        episodes.length
+      ).index
+  )
+  const [language, setLanguage] = useState<EpisodeLanguage>(
+    () =>
+      initialWatch(
+        animeId,
+        searchParams.get("ep"),
+        searchParams.get("lang"),
+        episodes.length
+      ).language
+  )
+  const [rangeIndex, setRangeIndex] = useState(() => {
+    const index = initialWatch(
+      animeId,
+      searchParams.get("ep"),
+      searchParams.get("lang"),
+      episodes.length
+    ).index
+    const next = episodeRanges(episodes.length).findIndex(
+      (item) => index >= item.start && index < item.end
+    )
+    return next >= 0 ? next : 0
+  })
   const [layout, setLayout] = useState<"numbers" | "list" | "images">("numbers")
   const [query, setQuery] = useState("")
   const listRef = useRef<HTMLOListElement>(null)
   const ranges = episodeRanges(episodes.length)
+  const epParam = searchParams.get("ep")
+  const langParam = searchParams.get("lang")
+  const titleBookmarked = bookmarks.has(animeId)
   const range = ranges[rangeIndex] ?? ranges[0]
   const visible = range
     ? episodes.slice(range.start, range.end).map((episode, offset) => ({
@@ -361,15 +453,62 @@ function Player({
     malId && current
       ? `https://megaplay.buzz/stream/mal/${malId}/${episodeNumber}/${language}`
       : null
+  function rememberProgress(
+    index: number,
+    option: EpisodeLanguage
+  ) {
+    const episode = episodes[index]
+    if (!episode) return
+    saveProgress({
+      animeId,
+      animeName: title,
+      artwork: artwork?.trim() || "",
+      episodeId: episode.id,
+      episodeNumber: index + 1,
+      episodeName: episode.name_episode,
+      language: option,
+      kind,
+      image: episode.image_episode?.trim() || artwork?.trim() || "",
+    })
+  }
 
   function selectEpisode(index: number) {
+    if (index < 0 || index >= episodes.length) return
     setSelected(index)
     setQuery("")
     const nextRange = ranges.findIndex(
       (item) => index >= item.start && index < item.end
     )
     if (nextRange >= 0) setRangeIndex(nextRange)
+    syncWatchPath(animeId, index + 1, language)
+    rememberProgress(index, language)
   }
+
+  function selectLanguage(option: EpisodeLanguage) {
+    setLanguage(option)
+    syncWatchPath(animeId, selected + 1, option)
+    rememberProgress(selected, option)
+  }
+
+  useEffect(() => {
+    if (!epParam) return
+    const nextIndex = parseEpisodeParam(epParam, episodes.length)
+    const nextLanguage = parseLanguageParam(langParam)
+    setSelected(nextIndex)
+    setLanguage(nextLanguage)
+    setQuery("")
+    const nextRange = episodeRanges(episodes.length).findIndex(
+      (item) => nextIndex >= item.start && nextIndex < item.end
+    )
+    if (nextRange >= 0) setRangeIndex(nextRange)
+  }, [epParam, langParam, episodes.length])
+
+  useEffect(() => {
+    rememberProgress(selected, language)
+    syncWatchPath(animeId, selected + 1, language)
+    // Persist leftover episode once, then leave later changes to select handlers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animeId])
 
   useEffect(() => {
     const list = listRef.current
@@ -451,22 +590,57 @@ function Player({
               </h2>
             </div>
           </div>
-          <div className="inline-flex self-stretch rounded-full bg-muted p-1 md:self-auto">
-            {(["sub", "dub"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setLanguage(option)}
-                className={cn(
-                  "flex-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors md:flex-none md:py-1",
-                  language === option
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {option === "sub" ? "Sub" : "Dub"}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 self-stretch md:self-auto">
+            <button
+              type="button"
+              aria-pressed={titleBookmarked}
+              aria-label={
+                titleBookmarked
+                  ? "Remove title bookmark"
+                  : "Bookmark this title"
+              }
+              onClick={() => {
+                bookmarks.toggle({
+                  animeId,
+                  animeName: title,
+                  artwork: artwork?.trim() || "",
+                  kind,
+                })
+                rememberProgress(selected, language)
+              }}
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium transition-colors",
+                titleBookmarked
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              {titleBookmarked ? (
+                <BookmarkCheck className="size-4 fill-current" />
+              ) : (
+                <Bookmark className="size-4" />
+              )}
+              <span className="hidden sm:inline">
+                {titleBookmarked ? "Bookmarked" : "Bookmark"}
+              </span>
+            </button>
+            <div className="inline-flex flex-1 rounded-full bg-muted p-1 md:flex-none">
+              {(["sub", "dub"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => selectLanguage(option)}
+                  className={cn(
+                    "flex-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors md:flex-none md:py-1",
+                    language === option
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {option === "sub" ? "Sub" : "Dub"}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

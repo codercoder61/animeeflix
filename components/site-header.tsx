@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { cn } from "cn"
+import { BookmarksLink } from "@/components/bookmarks-view"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
 import { SearchDialog } from "@/components/search-dialog"
@@ -15,15 +16,23 @@ export function SiteHeader() {
   const pathname = usePathname()
   const onWatch = pathname.startsWith("/watch")
 
-  return <HeaderShell onWatch={onWatch} pathname={pathname} />
+  return (
+    <HeaderShell
+      onWatch={onWatch}
+      pathname={pathname}
+      bookmarksActive={pathname === "/bookmarks"}
+    />
+  )
 }
 
 function HeaderShell({
   onWatch,
   pathname = "",
+  bookmarksActive = false,
 }: {
   onWatch: boolean
   pathname?: string
+  bookmarksActive?: boolean
 }) {
   const [scrolled, setScrolled] = useState(false)
 
@@ -54,6 +63,7 @@ function HeaderShell({
           </span>
         </a>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <BookmarksLink active={bookmarksActive} />
           {onWatch ? <SearchDialog /> : null}
           <ModeToggle />
         </div>

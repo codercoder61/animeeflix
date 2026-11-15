@@ -204,6 +204,23 @@ export async function homePageMetadata(params: {
   }
 }
 
+export async function bookmarksPageMetadata(): Promise<Metadata> {
+  const title = branded("Bookmarks")
+  const description =
+    "Titles you saved on this device. Open one to continue from the episode you left."
+  return {
+    title: { absolute: title },
+    description,
+    robots: robotsFor(false),
+    alternates: { canonical: "/bookmarks" },
+    ...(await shareMetadata({
+      title,
+      description,
+      path: "/bookmarks",
+    })),
+  }
+}
+
 export async function animePageMetadata(id: string): Promise<Metadata> {
   const numeric = Number(id)
   if (!Number.isInteger(numeric) || numeric <= 0) {
