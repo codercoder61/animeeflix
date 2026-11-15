@@ -98,19 +98,22 @@ async function shareMetadata(input: {
   title: string
   description: string
   path: string
+  image?: { url: string; alt: string }
   imagePath?: string
   kind?: "website" | "video.movie" | "video.tv_show"
   tags?: string[]
 }): Promise<Pick<Metadata, "openGraph" | "twitter">> {
-  const images = [
-    {
-      url: await absoluteUrl(input.imagePath ?? "/opengraph-image"),
-      alt: input.title,
-      width: 1200,
-      height: 630,
-      type: "image/png",
-    },
-  ]
+  const images = input.image
+    ? [{ url: input.image.url, alt: input.image.alt }]
+    : [
+        {
+          url: await absoluteUrl(input.imagePath ?? "/opengraph-image"),
+          alt: input.title,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+        },
+      ]
   const twitter = {
     card: "summary_large_image" as const,
     title: input.title,
@@ -253,7 +256,8 @@ export async function animePageMetadata(id: string): Promise<Metadata> {
       title: brandedTitle,
       description,
       path,
-      imagePath: `/watch/${anime.id}/opengraph-image?v=2`,
+      image: poster(anime),
+      imagePath: `/watch/${anime.id}/opengraph-image?v=3`,
       kind: isMovie(anime) ? "video.movie" : "video.tv_show",
       tags: genres,
     })),
