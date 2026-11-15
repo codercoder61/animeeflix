@@ -24,33 +24,56 @@ function titleSize(title: string) {
   return 46
 }
 
+function posterCandidates(url: string) {
+  const candidates = [url]
+  try {
+    const parsed = new URL(url)
+    const inner = parsed.searchParams.get("url")
+    if (inner?.startsWith("http://") || inner?.startsWith("https://")) {
+      candidates.unshift(inner)
+    }
+  } catch {
+    // Keep the original URL only.
+  }
+  return [...new Set(candidates)]
+}
+
+async function fetchShareImage(url: string) {
+  const response = await fetch(url, {
+    headers: {
+      accept: "image/jpeg,image/png,image/webp,image/gif,image/*;q=0.8",
+    },
+    signal: AbortSignal.timeout(10000),
+  })
+  if (!response.ok) return undefined
+
+  const contentType =
+    response.headers.get("content-type")?.split(";")[0]?.trim() ?? ""
+  if (!contentType.startsWith("image/")) return undefined
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  if (buffer.byteLength < 32 || buffer.byteLength > 5_000_000) {
+    return undefined
+  }
+
+  return `data:${contentType};base64,${buffer.toString("base64")}`
+}
+
 export async function loadShareImage(url: string | undefined) {
   if (!url?.startsWith("http://") && !url?.startsWith("https://")) {
     return undefined
   }
 
-  try {
-    const response = await fetch(url, {
-      headers: {
-        accept: "image/jpeg,image/png,image/webp,image/gif,image/*;q=0.8",
-      },
-      signal: AbortSignal.timeout(4000),
-    })
-    if (!response.ok) return undefined
-
-    const contentType =
-      response.headers.get("content-type")?.split(";")[0]?.trim() ?? ""
-    if (!contentType.startsWith("image/")) return undefined
-
-    const buffer = Buffer.from(await response.arrayBuffer())
-    if (buffer.byteLength < 32 || buffer.byteLength > 5_000_000) {
-      return undefined
+  for (const candidate of posterCandidates(url)) {
+    try {
+      const image = await fetchShareImage(candidate)
+      if (image) return image
+    } catch {
+      // Try the next source.
     }
-
-    return `data:${contentType};base64,${buffer.toString("base64")}`
-  } catch {
-    return undefined
   }
+
+  return undefined
 }
 
 export function renderShareImage(input: {

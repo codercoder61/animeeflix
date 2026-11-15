@@ -23,7 +23,13 @@ function metaLine(anime: {
     .filter(Boolean)
     .slice(0, 3)
     .join(" · ")
-  const kind = anime.num_episodes === "1" ? "Movie" : `${anime.num_episodes} episodes`
+  const episodes = Number(anime.num_episodes)
+  const kind =
+    anime.num_episodes === "1"
+      ? "Movie"
+      : Number.isInteger(episodes) && episodes > 0
+        ? `${episodes} episodes`
+        : "Ongoing"
 
   return [anime.airYear, kind, genres].filter(Boolean).join("  •  ")
 }
