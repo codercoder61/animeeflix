@@ -42,6 +42,7 @@ async function fetchShareImage(url: string) {
   const response = await fetch(url, {
     headers: {
       accept: "image/jpeg,image/png,image/webp,image/gif,image/*;q=0.8",
+      "user-agent": "Mozilla/5.0 (compatible; AnimeFlixBot/1.0)",
     },
     signal: AbortSignal.timeout(10000),
   })
@@ -64,7 +65,8 @@ export async function loadShareImage(url: string | undefined) {
     return undefined
   }
 
-  for (const candidate of posterCandidates(url)) {
+  const candidates = posterCandidates(url)
+  for (const candidate of candidates) {
     try {
       const image = await fetchShareImage(candidate)
       if (image) return image
@@ -73,7 +75,7 @@ export async function loadShareImage(url: string | undefined) {
     }
   }
 
-  return undefined
+  return candidates[0]
 }
 
 export function renderShareImage(input: {

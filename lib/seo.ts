@@ -253,7 +253,7 @@ export async function animePageMetadata(id: string): Promise<Metadata> {
       title: brandedTitle,
       description,
       path,
-      imagePath: `/watch/${anime.id}/opengraph-image`,
+      imagePath: `/watch/${anime.id}/opengraph-image?v=2`,
       kind: isMovie(anime) ? "video.movie" : "video.tv_show",
       tags: genres,
     })),
