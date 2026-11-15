@@ -32,10 +32,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
   type Anime,
   type AnimeCharacter,
   type AnimeDetail,
   type AnimeEpisodes,
+  youtubeTrailer,
 } from "@/lib/anime"
 
 async function fetchDetail(id: string): Promise<AnimeEpisodes> {
@@ -689,6 +698,50 @@ function studioName(value: string | null | undefined) {
   return name
 }
 
+function WatchTrailer({ title, trailer }: { title: string; trailer: string }) {
+  const [open, setOpen] = useState(false)
+  const video = youtubeTrailer(trailer)
+  if (!video) return null
+
+  const src = `${video.embedUrl}&autoplay=1`
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={
+          <Button
+            variant="outline"
+            size="lg"
+            className="mt-3 bg-background/80 sm:mt-4"
+          />
+        }
+      >
+        <Play className="size-3.5 fill-current" />
+        Watch trailer
+      </DialogTrigger>
+      <DialogContent className="w-[calc(100%-1.5rem)] gap-0 overflow-hidden p-0 sm:max-w-3xl">
+        <DialogHeader className="px-4 py-3 pr-12 text-left">
+          <DialogTitle>Trailer</DialogTitle>
+          <DialogDescription className="sr-only">
+            {title} official trailer
+          </DialogDescription>
+        </DialogHeader>
+        <div className="aspect-video bg-black">
+          {open ? (
+            <iframe
+              src={src}
+              title={`${title} trailer`}
+              className="h-full w-full"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 function TitlePanel({
   anime,
   genres,
@@ -733,6 +786,7 @@ function TitlePanel({
                 ))}
               </div>
             ) : null}
+            <WatchTrailer title={anime.anime_name} trailer={anime.trailer} />
           </div>
           <div className="col-span-2 min-w-0 sm:col-span-1">
             <TitleMeta synopsis={anime.synopsis} details={details} />

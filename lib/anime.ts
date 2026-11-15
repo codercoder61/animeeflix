@@ -84,6 +84,57 @@ function asText(value: unknown): string {
   return ""
 }
 
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
+
+function youtubeHost(hostname: string) {
+  const host = hostname.replace(/^www\./, "").toLowerCase()
+  return (
+    host === "youtube.com" ||
+    host === "m.youtube.com" ||
+    host === "music.youtube.com" ||
+    host === "youtube-nocookie.com" ||
+    host === "youtu.be"
+  )
+}
+
+function youtubeVideoId(value: string): string | null {
+  const trailer = value.trim()
+  if (!trailer) return null
+  if (YOUTUBE_ID.test(trailer)) return trailer
+
+  try {
+    const url = new URL(trailer)
+    if (!youtubeHost(url.hostname)) return null
+
+    const fromQuery = url.searchParams.get("v")?.trim()
+    if (fromQuery && YOUTUBE_ID.test(fromQuery)) return fromQuery
+
+    const parts = url.pathname.split("/").filter(Boolean)
+    const markers = new Set(["embed", "shorts", "live", "v", "e"])
+    const marked = parts.findIndex((part) => markers.has(part.toLowerCase()))
+    const candidate = marked >= 0 ? parts[marked + 1] : parts[0]
+    if (candidate && YOUTUBE_ID.test(candidate)) return candidate
+  } catch {
+    return null
+  }
+
+  return null
+}
+
+export function youtubeTrailer(trailer: string): {
+  id: string
+  embedUrl: string
+  watchUrl: string
+} | null {
+  const id = youtubeVideoId(trailer)
+  if (!id) return null
+  return {
+    id,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`,
+    watchUrl: `https://www.youtube.com/watch?v=${id}`,
+  }
+}
+
 function asId(value: unknown): number | null {
   const id = typeof value === "number" ? value : Number(value)
   return Number.isInteger(id) && id > 0 ? id : null

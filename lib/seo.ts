@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache"
 import {
   getAnimeEpisodes,
   searchAnime,
+  youtubeTrailer,
   type Anime,
   type AnimeDetail,
   type AnimeEpisodes,
@@ -286,6 +287,7 @@ export async function animeStructuredData(anime: AnimeDetail) {
   const image = poster(anime)?.url
   const studio =
     anime.studio && anime.studio.toLowerCase() !== "studio" ? anime.studio : ""
+  const trailer = youtubeTrailer(anime.trailer)
 
   const creativeWork: Record<string, unknown> = {
     "@type": movie ? "Movie" : "TVSeries",
@@ -301,6 +303,17 @@ export async function animeStructuredData(anime: AnimeDetail) {
       : {}),
     ...(!movie && Number.isInteger(episodes) && episodes > 1
       ? { numberOfEpisodes: episodes }
+      : {}),
+    ...(trailer
+      ? {
+          trailer: {
+            "@type": "VideoObject",
+            name: `${anime.anime_name} trailer`,
+            embedUrl: trailer.embedUrl,
+            url: trailer.watchUrl,
+            thumbnailUrl: image,
+          },
+        }
       : {}),
     ...(anime.malId > 0
       ? { sameAs: [`https://myanimelist.net/anime/${anime.malId}`] }
