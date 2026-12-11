@@ -860,7 +860,7 @@ function WatchTrailer({ title, trailer }: { title: string; trailer: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
+      {/* <DialogTrigger
         render={
           <Button
             variant="outline"
@@ -871,7 +871,7 @@ function WatchTrailer({ title, trailer }: { title: string; trailer: string }) {
       >
         <Play className="size-3.5 fill-current" />
         Watch trailer
-      </DialogTrigger>
+      </DialogTrigger> */}
       <DialogContent className="w-[calc(100%-1.5rem)] gap-0 overflow-hidden p-0 sm:max-w-3xl">
         <DialogHeader className="px-4 py-3 pr-12 text-left">
           <DialogTitle>Trailer</DialogTitle>
