@@ -101,7 +101,7 @@ function CatalogSearch({ query, movies }: { query?: string; movies?: boolean }) 
 }
 
 const highlights = [
-  { value: "9K+", label: "Series", detail: "In the catalog", icon: Library },
+  { value: "9,8K+", label: "Series", detail: "In the catalog", icon: Library },
   { value: "160K+", label: "Episodes", detail: "Ready to watch", icon: Clapperboard },
   { value: "4.8", label: "Rating", detail: "Average score", icon: Star },
 ]
